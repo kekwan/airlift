@@ -1,0 +1,30 @@
+global:
+  jenkins-environment: true
+  email-reply-to: interactive-analytics@salesforce.com
+  email-only-last-committer-on-dev-branch: true
+  production-branches:
+    - 261-sfdc
+  target-architecture:
+    - x86_64
+    - aarch64
+  # Multi-substrate support for AWS and GCP deployment
+  substrates: ['aws', 'gcp']
+stages:
+  precheck:
+    - work-item-and-reviewer:
+        required: false
+  build:
+    - step:
+        name: mvn-build
+        image: docker.repo.local.sfdc.net/sfci/docker-images/sfdc_rhel9_java_build
+        commands:
+          - rm -rf /root/.m2/repository/
+          - ln -s /cix/tmp/.strata/.m2/repository /root/.m2/repository
+          - git config user.name "svc_dva_strata" && git config user.email "dvastrata@salesforce.com"
+          - export RELEASE_VERSION="${GIT_BRANCH}.${BUILD_NUMBER}"
+          - mvn versions:set -DnewVersion=${RELEASE_VERSION} -DgenerateBackupPoms=false
+          - mvn clean install -DskipTests
+  publish:
+    # In order to publish artifacts to Nexus, they must first be declared in GAV Mapping
+    # https://git.soma.salesforce.com/dci/gav-mapping/blob/master/sfdc-presto
+    - maven-publish
