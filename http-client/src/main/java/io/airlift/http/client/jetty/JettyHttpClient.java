@@ -25,7 +25,6 @@ import io.airlift.units.DataSize;
 import io.airlift.units.Duration;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
-import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
@@ -33,7 +32,6 @@ import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.api.trace.TracerProvider;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.propagation.TextMapPropagator;
-import io.opentelemetry.semconv.ExceptionAttributes;
 import io.opentelemetry.semconv.HttpAttributes;
 import io.opentelemetry.semconv.NetworkAttributes;
 import io.opentelemetry.semconv.ServerAttributes;
@@ -673,7 +671,7 @@ public class JettyHttpClient
         }
         catch (Throwable t) {
             span.setStatus(StatusCode.ERROR, t.getMessage());
-            span.recordException(t, Attributes.of(ExceptionAttributes.EXCEPTION_ESCAPED, true));
+            span.recordException(t);
             throw t;
         }
         finally {
@@ -692,7 +690,7 @@ public class JettyHttpClient
         ExceptionHandler<StreamingResponse, RuntimeException> exceptionHandler = (r, exception) -> {
             try {
                 span.setStatus(StatusCode.ERROR, exception.getMessage());
-                span.recordException(exception, Attributes.of(ExceptionAttributes.EXCEPTION_ESCAPED, true));
+                span.recordException(exception);
 
                 throw propagate(r, exception);
             }
@@ -906,7 +904,7 @@ public class JettyHttpClient
         catch (RuntimeException e) {
             startSpan(request)
                     .setStatus(StatusCode.ERROR, e.getMessage())
-                    .recordException(e, Attributes.of(ExceptionAttributes.EXCEPTION_ESCAPED, true))
+                    .recordException(e)
                     .end();
             return new FailedHttpResponseFuture<>(e);
         }

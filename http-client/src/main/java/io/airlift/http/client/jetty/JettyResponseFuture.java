@@ -8,7 +8,6 @@ import io.airlift.http.client.ResponseHandler;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
-import io.opentelemetry.semconv.ExceptionAttributes;
 import io.opentelemetry.semconv.HttpAttributes;
 import io.opentelemetry.semconv.NetworkAttributes;
 import io.opentelemetry.semconv.incubating.HttpIncubatingAttributes;
@@ -188,7 +187,7 @@ class JettyResponseFuture<T, E extends Exception>
         setException(throwable);
 
         span.setStatus(StatusCode.ERROR, throwable.getMessage());
-        span.recordException(throwable, Attributes.of(ExceptionAttributes.EXCEPTION_ESCAPED, true));
+        span.recordException(throwable);
     }
 
     @Override
